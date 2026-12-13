@@ -1,92 +1,102 @@
 @if (perfume(); as perfumeData) {
 
   <div class="details-wrapper">
-
     <div class="details-card">
 
       @if (perfumeData.imageUrl) {
-        <img
-          class="perfume-image"
-          [src]="perfumeData.imageUrl"
-          [alt]="perfumeData.name">
+        <img class="perfume-image" [src]="perfumeData.imageUrl" [alt]="perfumeData.name">
       }
 
       <h1>{{ perfumeData.name }}</h1>
-
-      <p class="brand">
-        {{ perfumeData.brand }}
-      </p>
+      <p class="brand">{{ perfumeData.brand }}</p>
 
       <div class="details-info">
 
-        <p>
-          <strong>Scent Type:</strong>
-          {{ perfumeData.scentType }}
-        </p>
-
-        <p>
-          <strong>Price:</strong>
-          €{{ perfumeData.price }}
-        </p>
-
-        <p>
-          <strong>Description:</strong>
-          {{ perfumeData.description }}
-        </p>
-
-        <p>
-          <strong>Gender:</strong>
-          {{ perfumeData.gender }}
-        </p>
+        <p><strong>Scent Type:</strong> {{ perfumeData.scentType }}</p>
+        <p><strong>Price:</strong> €{{ perfumeData.price }}</p>
+        <p><strong>Description:</strong> {{ perfumeData.description }}</p>
+        <p><strong>Gender:</strong> {{ perfumeData.gender }}</p>
 
         <div class="rating-row">
           <strong>Rating:</strong>
 
-         <span class="rating-stars">
-  @for (star of [1, 2, 3, 4, 5]; track star) {
-    {{ perfumeData.rating >= star ? '★' : '☆' }}
-  }
-</span>
+          <span class="rating-stars">
+            @for (star of [1, 2, 3, 4, 5]; track star) {
+              {{ perfumeData.rating >= star ? '★' : '☆' }}
+            }
+          </span>
 
-<span>
-  {{ perfumeData.rating }} / 5
-</span>
+          <span>{{ perfumeData.rating }} / 5</span>
         </div>
 
       </div>
 
+      <!-- only logged in users can edit or delete -->
       <div class="button-group">
+        @if (isAuthenticated()) {
+          <button matButton="filled" type="button" (click)="goToEdit()">Edit</button>
+          <button matButton="outlined" type="button" (click)="deletePerfume()">Delete</button>
+        }
+      </div>
 
-        <!--
-  edit is checking before navigation because only logged in
-  users should be able to change perfume information
--->
-<button
-  class="edit-button"
-  type="button"
-  (click)="goToEdit()">
+      <div class="reviews-section">
 
-  Edit
+        <h2>Reviews</h2>
 
-</button>
+        @if (reviews().length === 0) {
+          <p>No reviews yet</p>
+        }
 
-        <button
-          class="delete-button"
-          type="button"
-          (click)="deletePerfume()">
-          Delete
-        </button>
+        @for (review of reviews(); track review._id) {
+
+          <div class="review-card">
+
+            <strong>{{ review.reviewerName }}</strong>
+
+            <div class="rating-stars">
+              @for (star of [1, 2, 3, 4, 5]; track star) {
+                {{ review.rating >= star ? '★' : '☆' }}
+              }
+            </div>
+
+            <p>{{ review.comment }}</p>
+
+            @if (isAuthenticated()) {
+              <button matButton="outlined" type="button" (click)="deleteReview(review._id)">Delete Review</button>
+            }
+
+          </div>
+        }
+
+        @if (isAuthenticated()) {
+
+          <h2>Add Review</h2>
+
+          <form [formGroup]="reviewForm" (ngSubmit)="addReview()" class="review-form">
+
+            <mat-form-field>
+              <mat-label>Rating</mat-label>
+              <input matInput type="number" min="1" max="5" formControlName="rating">
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Comment</mat-label>
+              <textarea matInput formControlName="comment"></textarea>
+            </mat-form-field>
+
+            <button matButton="filled" type="submit" [disabled]="reviewForm.invalid">Add Review</button>
+
+          </form>
+
+        }
 
       </div>
 
     </div>
-
   </div>
 
 } @else {
 
-  <p class="loading">
-    Loading perfume details...
-  </p>
+  <p class="loading">Loading perfume details...</p>
 
 }

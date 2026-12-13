@@ -1,17 +1,10 @@
-import { Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  ReactiveFormsModule,
-  Validators
-} from '@angular/forms';
-
-import { Router } from '@angular/router';
-
+import { Component, inject, OnInit } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -28,11 +21,14 @@ import { AuthService } from '../../services/auth.service';
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
-export class Login {
+export class Login implements OnInit {
 
   private formBuilder = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
+  returnUrl: string = '';
 
   readonly loginForm = this.formBuilder.nonNullable.group({
 
@@ -46,6 +42,12 @@ export class Login {
     ]]
   });
 
+  // gets the page the user wanted before login
+  ngOnInit(): void {
+    this.returnUrl =
+      this.route.snapshot.queryParams['returnUrl'] || '/';
+  }
+
   onSubmit(): void {
 
     if (this.loginForm.invalid) {
@@ -55,21 +57,16 @@ export class Login {
     const loginDetails =
       this.loginForm.getRawValue();
 
+    // logs the user in and returns them to the page they wanted
     this.authService.login(loginDetails).subscribe({
 
-      next: response => {
-
-        
-        // I store that token in the angular browser so I can check
-        // whether the user is logged in before allowing change
-        localStorage.setItem(
-          'token',
-          response.token
-        );
+      next: () => {
 
         console.log('Login successful');
 
-        this.router.navigate(['/']);
+        this.router.navigateByUrl(
+          this.returnUrl
+        );
       },
 
       error: error => {

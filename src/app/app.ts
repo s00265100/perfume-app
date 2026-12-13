@@ -1,21 +1,22 @@
 import { Component, signal, inject } from '@angular/core';
-import { RouterLink, RouterOutlet, Router } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { AuthService } from './features/auth/services/auth.service';
 
 @Component({
   selector: 'app-root',
-  imports: [
-    RouterOutlet,
-    RouterLink
-  ],
+  imports: [RouterOutlet, RouterLink],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class App {
 
-  private router = inject(Router);
+  private authService = inject(AuthService);
 
   // controls the mobile menu
   menuOpen = signal(false);
+
+  // checks if the user is logged in
+  isAuthenticated = this.authService.isAuthenticated;
 
   // open and the close burger menu
   toggleMenu(): void {
@@ -27,36 +28,9 @@ export class App {
     this.menuOpen.set(false);
   }
 
-  // This check is an Angular frontend feature
-  // The people can browse perfumes but adding a perfume
-  // requires the user to be logged in
-  goToAddPerfume(): void {
-
-    const token =
-      localStorage.getItem('token');
-
-    if (!token) {
-
-      this.closeMenu();
-
-      this.router.navigate(['/login']);
-
-      return;
-    }
-
+  // logs the user out
+  logout(): void {
     this.closeMenu();
-
-    this.router.navigate([
-      '/perfumes/new'
-    ]);
+    this.authService.logout();
   }
-  isLoggedIn(): boolean {
-  return localStorage.getItem('token') !== null;
-}
-
-logout(): void {
-  localStorage.removeItem('token');
-  this.closeMenu();
-  this.router.navigate(['/']);
-}
 }
