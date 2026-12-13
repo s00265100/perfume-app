@@ -566,3 +566,28 @@ h2 {
   flex-direction: column;
   gap: 0.5rem;
 }
+/* Register page */
+app-register mat-card {
+  max-width: 450px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+app-register form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+app-register button {
+  margin-top: 10px;
+}
+
+app-register .error {
+  color: #d32f2f;
+}
+.register-link {
+  color: #c2185b;
+  text-decoration: underline;
+  cursor: pointer;
+}

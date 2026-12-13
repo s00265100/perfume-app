@@ -1,3 +1,4 @@
+
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -6,6 +7,18 @@ import { Observable, finalize, map, shareReplay, tap } from 'rxjs';
 export interface LoginDetails {
   email: string;
   password: string;
+}
+
+export interface RegisterDetails {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface RegisterResponse {
+  _id: string;
+  name: string;
+  email: string;
 }
 
 export interface LoginResponse {
@@ -86,6 +99,15 @@ export class AuthService {
     this._currentUser.set(null);
   }
 
+  // registers a new user through the backend
+  register(registerDetails: RegisterDetails): Observable<RegisterResponse> {
+
+    return this.http.post<RegisterResponse>(
+      `${this.apiUrl}/register`,
+      registerDetails
+    );
+  }
+
   login(loginDetails: LoginDetails): Observable<void> {
 
     return this.http
@@ -100,14 +122,13 @@ export class AuthService {
       );
   }
 
-  
   // here I check if the browser already has a token
   isLoggedIn(): boolean {
     return this.isAuthenticated();
   }
 
   // Removes the JWT from the browser when the user logs out
-  //  is an angular frontend feature added to use the jwt 
+  // is an angular frontend feature added to use the jwt
   logout(): void {
 
     this.http
